@@ -69,8 +69,9 @@ Each row watches only its own symbol, so a tick rebuilds only that row.
 
 All money is integer paise. A holding stores its exact total cost, and the
 average price is derived from it, rounded to the nearest paisa (halves away from
-zero). A partial sell removes the sold share of the cost, rounded the same way,
-and the rest stays with the holding.
+zero). A partial sell never changes the average price: the remaining cost is the
+remaining share of the total, rounded to a value that keeps the same average.
+Whatever is not kept is the cost removed, so nothing is lost or created.
 
 ### Consistency
 

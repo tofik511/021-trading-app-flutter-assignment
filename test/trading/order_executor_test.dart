@@ -150,19 +150,54 @@ void main() {
     expect(holding(3, 302).averagePrice.paise, 101); // 100.67
   });
 
-  test('selling in parts never loses or creates a paisa of cost', () {
+  test('a partial sell keeps the average, even on a rounding boundary', () {
     const holding = Holding(
       symbol: 'TCS',
       quantity: 3,
-      invested: Money.fromPaise(100),
+      invested: Money.fromPaise(100), // average 33.33 -> 33
     );
 
-    final two = holding.sell(1)!; // removes 33 of 100
-    expect(two.invested.paise, 67);
-    final one = two.sell(1)!; // removes 33.5, rounded to 34
+    final two = holding.sell(1)!;
+    expect(two.invested.paise, 66);
+    expect(two.averagePrice.paise, 33);
+    final one = two.sell(1)!;
     expect(one.invested.paise, 33);
     expect(one.sell(1), isNull);
-    expect(holding.sell(2)!.invested.paise, 33); // removes 66.67 -> 67
+
+    const half = Holding(
+      symbol: 'TCS',
+      quantity: 2,
+      invested: Money.fromPaise(201), // average 100.5 -> 101
+    );
+    expect(half.sell(1)!.averagePrice.paise, 101);
+  });
+
+  test('no partial sell changes the average or invents cost', () {
+    for (var quantity = 2; quantity <= 25; quantity++) {
+      for (var invested = 0; invested <= 300; invested++) {
+        final holding = Holding(
+          symbol: 'TCS',
+          quantity: quantity,
+          invested: Money.fromPaise(invested),
+        );
+        for (var sold = 1; sold < quantity; sold++) {
+          final rest = holding.sell(sold)!;
+          final reason = '$invested paise, $sold of $quantity';
+          expect(rest.averagePrice, holding.averagePrice, reason: reason);
+          expect(
+            rest.invested.paise,
+            inInclusiveRange(0, invested),
+            reason: reason,
+          );
+          // Within one paisa of the exact share, compared without division.
+          expect(
+            (rest.invested.paise * quantity - invested * rest.quantity).abs(),
+            lessThan(quantity),
+            reason: reason,
+          );
+        }
+      }
+    }
   });
 
   test('large values stay exact', () {

@@ -172,19 +172,81 @@ void main() {
     expect(find.text('COMPLETED'), findsOneWidget);
   });
 
-  testWidgets('submits at the newest price even before it is drawn', (
+  testWidgets('executes at the newer price while the ticket shows the old one', (
     tester,
   ) async {
     await startApp(tester);
     await openTicket(tester);
-    await enterQuantity(tester, '1');
+    await enterQuantity(tester, '10');
+    expect(textOf(tester, 'ticket-ltp'), '₹1,425.50');
+    expect(textOf(tester, 'estimated-value'), '₹14,255.00');
 
     // The price moves, but no frame is drawn before the tap.
     market.simulator.deltaInPaise = 500;
     market.service.emitTick('RELIANCE');
+    expect(textOf(tester, 'ticket-ltp'), '₹1,425.50');
     await tap(tester, submit);
 
-    expect(accountOf(tester).orders.single.executionPrice.paise, 143050);
+    final account = accountOf(tester);
+    expect(account.orders.single.executionPrice.paise, 143050);
+    expect(account.orders.single.total.paise, 1430500);
+    expect(account.balance.paise, 10000000 - 1430500);
+    expect(account.holdings['RELIANCE']!.invested.paise, 1430500);
+    expect(find.text('₹1,430.50'), findsOneWidget);
+    expect(find.text('₹14,305.00'), findsOneWidget);
+  });
+
+  testWidgets('a price rise just before submit can make a buy unaffordable', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await openTicket(tester);
+    await enterQuantity(tester, '70'); // ₹99,785.00, within the balance
+    expect(canSubmit(tester), isTrue);
+
+    market.simulator.deltaInPaise = 5000;
+    market.service.emitTick('RELIANCE');
+    await tap(tester, submit);
+
+    expect(confirmation, findsNothing);
+    expect(
+      textOf(tester, 'order-error'),
+      OrderError.insufficientFunds.message,
+    );
+    expect(accountOf(tester).balance.paise, 10000000);
+    expect(accountOf(tester).holdings, isEmpty);
+    expect(accountOf(tester).orders, isEmpty);
+    expect(store.writes, 0);
+  });
+
+  testWidgets('two taps before a redraw place one order', (tester) async {
+    await startApp(tester);
+    await openTicket(tester);
+    await enterQuantity(tester, '1');
+    store.delays.add(const Duration(milliseconds: 200));
+
+    await tester.tap(submit);
+    await tester.tap(submit);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(accountOf(tester).orders, hasLength(1));
+    expect(store.writes, 1);
+  });
+
+  testWidgets('Orders stays usable on a short landscape screen', (tester) async {
+    await startApp(tester, InMemoryStore({'trading_account.v1': '{broken'}));
+    await tap(tester, find.widgetWithText(NavigationDestination, 'Orders'));
+    useScreenSize(tester, const Size(568, 320));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('No orders yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tapping twice while saving places one order', (tester) async {

@@ -23,43 +23,49 @@ class OrdersScreen extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              children: [
+            // One scroll view, so the history is not squeezed by the wallet
+            // card on a short screen.
+            child: CustomScrollView(
+              slivers: [
                 if (notice != null)
-                  Padding(
+                  SliverPadding(
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      notice,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    sliver: SliverToBoxAdapter(
+                      child: Text(
+                        notice,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   ),
-                const Padding(
+                const SliverPadding(
                   padding: EdgeInsets.all(AppSpacing.md),
-                  child: WalletSummaryCard(),
+                  sliver: SliverToBoxAdapter(child: WalletSummaryCard()),
                 ),
-                Expanded(
-                  child: orders.isEmpty
-                      ? const EmptyState(
-                          icon: Icons.receipt_long_outlined,
-                          title: 'No orders yet',
-                          message: 'Tap a stock in Market to buy or sell it.',
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          itemCount: orders.length,
-                          itemBuilder: (context, index) => Padding(
-                            key: ValueKey<String>(orders[index].id),
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.sm,
-                            ),
-                            child: OrderTile(order: orders[index]),
-                          ),
-                        ),
-                ),
+                if (orders.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'No orders yet',
+                      message: 'Tap a stock in Market to buy or sell it.',
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    sliver: SliverList.builder(
+                      itemCount: orders.length,
+                      itemBuilder: (context, index) => Padding(
+                        key: ValueKey<String>(orders[index].id),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: OrderTile(order: orders[index]),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

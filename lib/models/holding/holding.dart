@@ -32,21 +32,34 @@ class Holding {
 
   /// The holding left after selling [sold] shares, or null if none remain.
   ///
-  /// The cost removed is the sold share of [invested], rounded with the same
-  /// rule. Whatever is not removed stays, so no paisa is lost or created.
+  /// Selling never changes [averagePrice]. The remaining cost is the remaining
+  /// share of [invested], rounded, then held to the nearest value that keeps
+  /// the same rounded average (less than one paisa from the exact share). The
+  /// rest is the cost removed, so no paisa is lost or created.
   Holding? sell(int sold) {
     if (sold <= 0 || sold > quantity) {
       throw RangeError.range(sold, 1, quantity, 'sold');
     }
     if (sold == quantity) return null;
+    final left = quantity - sold;
     // Splitting into whole and remainder parts avoids computing
     // invested * sold, which could overflow for very large holdings.
     final removed = (invested.paise ~/ quantity) * sold +
         divideRounded((invested.paise % quantity) * sold, quantity);
+
+    // The totals that round to exactly the current average over [left] shares.
+    final average = averagePrice.paise;
+    final lowest = average * left - left ~/ 2;
+    final highest = average * left + (left - 1) ~/ 2;
+
+    var remaining = invested.paise - removed;
+    if (remaining < lowest) remaining = lowest;
+    if (remaining > highest) remaining = highest;
+
     return Holding(
       symbol: symbol,
-      quantity: quantity - sold,
-      invested: Money.fromPaise(invested.paise - removed),
+      quantity: left,
+      invested: Money.fromPaise(remaining),
     );
   }
 
