@@ -3,12 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app_021/app.dart';
 import 'package:trading_app_021/providers/market_providers.dart';
+import 'package:trading_app_021/providers/storage_providers.dart';
+
+import '../helpers/in_memory_store.dart';
 
 void main() {
   testWidgets('one feed starts with the app, survives tabs and is disposed', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: TradingApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(InMemoryStore()),
+        ],
+        child: const TradingApp(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 500));
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TradingApp)),

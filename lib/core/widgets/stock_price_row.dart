@@ -16,10 +16,20 @@ import 'price_movement_indicator.dart';
 ///
 /// Give it `key: ValueKey(symbol)` when used in a list that can reorder.
 class StockPriceRow extends ConsumerWidget {
-  const StockPriceRow({super.key, required this.symbol, this.onTap});
+  const StockPriceRow({
+    super.key,
+    required this.symbol,
+    this.onTap,
+    this.leading,
+    this.trailing,
+  });
 
   final String symbol;
   final VoidCallback? onTap;
+
+  /// Optional controls inside the card, such as a drag handle or remove button.
+  final Widget? leading;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,9 +61,11 @@ class StockPriceRow extends ConsumerWidget {
               ),
               child: Row(
                 children: [
+                  ?leading,
                   Expanded(flex: 5, child: _StockName(stock: stock)),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(flex: 6, child: _Quote(price: price)),
+                  ?trailing,
                 ],
               ),
             ),

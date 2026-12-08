@@ -19,6 +19,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Test-only: an in-memory backend for the real SharedPreferences API.
+  shared_preferences_platform_interface: ^2.4.0
 
 flutter:
   uses-material-design: true

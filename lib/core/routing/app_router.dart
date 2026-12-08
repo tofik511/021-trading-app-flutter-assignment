@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/holdings/presentation/holdings_screen.dart';
 import '../../features/market/presentation/market_screen.dart';
 import '../../features/orders/presentation/orders_screen.dart';
+import '../../features/watchlist/presentation/stock_picker_screen.dart';
 import '../../features/watchlist/presentation/watchlist_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
@@ -24,6 +25,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           _branch(AppRoutes.orders, const OrdersScreen()),
           _branch(AppRoutes.holdings, const HoldingsScreen()),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.stockPicker,
+        builder: (context, state) =>
+            StockPickerScreen(watchlistId: state.pathParameters['id']!),
       ),
     ],
   );

@@ -11,7 +11,9 @@ import 'package:trading_app_021/core/widgets/stock_price_row.dart';
 import 'package:trading_app_021/data/services/mock_market_data_service.dart';
 import 'package:trading_app_021/features/market/presentation/market_screen.dart';
 import 'package:trading_app_021/providers/market_providers.dart';
+import 'package:trading_app_021/providers/storage_providers.dart';
 
+import '../helpers/in_memory_store.dart';
 import '../helpers/market_test_harness.dart';
 
 void main() {
@@ -179,6 +181,7 @@ void main() {
       ProviderScope(
         overrides: [
           marketDataServiceProvider.overrideWithValue(market.service),
+          keyValueStoreProvider.overrideWithValue(InMemoryStore()),
         ],
         child: const TradingApp(),
       ),

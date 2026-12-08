@@ -3,7 +3,7 @@
 A stock trading simulation built with Flutter, Riverpod, go_router and
 SharedPreferences. No backend or API keys are needed.
 
-**Status:** Phase 3 of 7 (live Market screen). Watchlist, orders and holdings are not built yet.
+**Status:** Phase 4 of 7 (watchlists). Orders and holdings are not built yet.
 
 ## Run
 
@@ -46,3 +46,12 @@ stocks in turn; each stock has its own Riverpod provider,
 - The tune icon switches the feed between normal and stress mode.
 
 Each row watches only its own symbol, so a tick rebuilds only that row.
+
+## Watchlists
+
+- Create, rename, delete and switch between watchlists. Names are unique
+  (ignoring case) and up to 30 characters.
+- Add or remove stocks with a searchable picker, and drag the handle to reorder.
+- Saved to SharedPreferences as one versioned JSON document holding ids, names,
+  symbol order and the selected list. Prices are never saved.
+- Unreadable saved data is reported and backed up before being replaced.
