@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/routing/trade_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/stock_price_row.dart';
 import '../providers/market_overview_providers.dart';
@@ -111,7 +112,10 @@ class _StockList extends ConsumerWidget {
         return Padding(
           key: ValueKey<String>(symbol),
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: StockPriceRow(symbol: symbol),
+          child: StockPriceRow(
+            symbol: symbol,
+            onTap: () => openTradeTicket(context, symbol),
+          ),
         );
       },
     );

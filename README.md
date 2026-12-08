@@ -3,7 +3,7 @@
 A stock trading simulation built with Flutter, Riverpod, go_router and
 SharedPreferences. No backend or API keys are needed.
 
-**Status:** Phase 4 of 7 (watchlists). Orders and holdings are not built yet.
+**Status:** Phase 5 of 7 (orders). The holdings screen is not built yet.
 
 ## Run
 
@@ -55,3 +55,27 @@ Each row watches only its own symbol, so a tick rebuilds only that row.
 - Saved to SharedPreferences as one versioned JSON document holding ids, names,
   symbol order and the selected list. Prices are never saved.
 - Unreadable saved data is reported and backed up before being replaced.
+
+## Orders and wallet
+
+- Tap a stock in Market or Watchlist to open a Buy/Sell ticket. Simulated market
+  orders only; no fees or taxes.
+- New accounts start with ₹1,00,000 (`WalletConfig.startingBalance`).
+- The estimate follows the live price. Execution reads the price again from
+  `MockMarketDataService` at the moment of submission.
+- Up to 10,00,000 shares per order.
+
+### Money and rounding
+
+All money is integer paise. A holding stores its exact total cost, and the
+average price is derived from it, rounded to the nearest paisa (halves away from
+zero). A partial sell removes the sold share of the cost, rounded the same way,
+and the rest stays with the holding.
+
+### Consistency
+
+Wallet, holdings and order history are one JSON document
+(`trading_account.v1`) saved in one write. The app shows the new state and the
+confirmation only after the save succeeds. A failed save is reported, the
+previous document is written back where possible, and nothing changes. Prices
+are never saved, apart from each order's fixed execution price.

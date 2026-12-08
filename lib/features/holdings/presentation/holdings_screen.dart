@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/empty_state.dart';
 
-/// Phase 1 shell; the feature itself is built in a later phase.
+/// Placeholder; the holdings list is built in a later phase.
 class HoldingsScreen extends StatelessWidget {
   const HoldingsScreen({super.key});
 
@@ -13,8 +13,8 @@ class HoldingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Holdings')),
       body: const EmptyState(
         icon: Icons.pie_chart_outline,
-        title: 'No holdings yet',
-        message: 'Stocks you buy will appear here.',
+        title: 'Holdings view not built yet',
+        message: 'Shares you buy are saved. The Sell ticket shows how many you hold.',
       ),
     );
   }

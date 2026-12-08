@@ -34,3 +34,14 @@ String _groupIndian(String digits) {
   groups.insert(0, head);
   return groups.join(',');
 }
+
+/// Formats a local date and time, e.g. `08 Dec 2026, 17:34:05`.
+String formatDateTime(DateTime time) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${two(time.day)} ${months[time.month - 1]} ${time.year}, '
+      '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
+}

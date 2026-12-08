@@ -257,13 +257,14 @@ void main() {
     expect(store.writes, 0);
   });
 
-  testWidgets('tapping a row reaches the trade entry point', (tester) async {
+  testWidgets('tapping a row opens the ticket for that stock', (tester) async {
     await openWatchlists(tester, {
       'Mine': ['LT'],
     });
 
     await tapAndSettle(tester, rowOf('LT'));
 
-    expect(find.text('Trading LT is not available yet.'), findsOneWidget);
+    expect(find.byKey(const Key('screen-ticket')), findsOneWidget);
+    expect(find.text('Buy LT'), findsWidgets);
   });
 }
