@@ -8,7 +8,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: TradingApp()));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byKey(const Key('screen-market')), findsOneWidget);
 
@@ -20,7 +20,8 @@ void main() {
     };
     for (final entry in tabs.entries) {
       await tester.tap(find.widgetWithText(NavigationDestination, entry.key));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byKey(Key(entry.value)), findsOneWidget);
     }
   });

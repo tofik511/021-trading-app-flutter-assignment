@@ -115,7 +115,9 @@ class MockMarketDataService {
     try {
       emitTick(symbol);
     } catch (error, stackTrace) {
-      // Report to subscribers; one bad tick must not stop the feed.
+      // Logged once here, where the failing stock is known. Also forwarded to
+      // subscribers; one bad tick must not stop the feed.
+      debugPrint('Market feed: tick failed for $symbol: $error');
       _controller.addError(error, stackTrace);
     }
   }

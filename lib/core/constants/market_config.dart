@@ -10,6 +10,12 @@ enum MarketFeedMode {
   const MarketFeedMode(this.intervalPerStock);
 
   final Duration intervalPerStock;
+
+  /// Nominal feed rate across [stockCount] stocks (not a measurement).
+  double ticksPerSecond(int stockCount) =>
+      stockCount *
+      Duration.microsecondsPerSecond /
+      intervalPerStock.inMicroseconds;
 }
 
 /// Central settings for the mock market feed.

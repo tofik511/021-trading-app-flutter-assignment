@@ -10,6 +10,9 @@ class MarketRepository {
 
   StockPrice latest(String symbol) => _service.latest(symbol);
 
+  /// Every tick, for market-wide summaries. Rows should use [watch].
+  Stream<StockPrice> get ticks => _service.ticks;
+
   Stream<StockPrice> watch(String symbol) =>
       _service.ticks.where((price) => price.symbol == symbol);
 }

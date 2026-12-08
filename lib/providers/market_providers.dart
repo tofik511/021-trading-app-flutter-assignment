@@ -45,11 +45,26 @@ class StockPriceNotifier extends Notifier<StockPrice> {
     final repository = ref.watch(marketRepositoryProvider);
     final subscription = repository.watch(symbol).listen(
           (price) => state = price,
-          // Keep showing the last good price.
-          onError: (Object error) =>
-              debugPrint('Price stream error for $symbol: $error'),
+          // Keep the last good price. The service logs the failure.
+          onError: (Object _) {},
         );
     ref.onDispose(() => unawaited(subscription.cancel()));
     return repository.latest(symbol);
+  }
+}
+
+/// The feed mode, observable by the UI. Changing it keeps the same service.
+final marketFeedModeProvider =
+    NotifierProvider<MarketFeedModeNotifier, MarketFeedMode>(
+  MarketFeedModeNotifier.new,
+);
+
+class MarketFeedModeNotifier extends Notifier<MarketFeedMode> {
+  @override
+  MarketFeedMode build() => ref.watch(marketDataServiceProvider).mode;
+
+  void select(MarketFeedMode mode) {
+    ref.read(marketDataServiceProvider).setMode(mode);
+    state = mode;
   }
 }

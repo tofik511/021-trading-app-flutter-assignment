@@ -9,7 +9,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: TradingApp()));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TradingApp)),
     );
@@ -21,7 +21,8 @@ void main() {
 
     for (final tab in ['Watchlist', 'Orders', 'Holdings', 'Market']) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(container.read(marketDataServiceProvider), same(service));
       expect(service.isRunning, isTrue);
     }

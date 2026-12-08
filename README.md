@@ -3,7 +3,7 @@
 A stock trading simulation built with Flutter, Riverpod, go_router and
 SharedPreferences. No backend or API keys are needed.
 
-**Status:** Phase 2 of 7 (market data engine). Screens do not show prices yet.
+**Status:** Phase 3 of 7 (live Market screen). Watchlist, orders and holdings are not built yet.
 
 ## Run
 
@@ -36,3 +36,13 @@ stocks in turn; each stock has its own Riverpod provider,
 - Change and change % are against the previous close. Direction (up, down,
   unchanged) is against the previous tick.
 - All prices are integer paise.
+
+## Market screen
+
+- All ten stocks with LTP, change, change %, a direction arrow and a short
+  green or red flash.
+- Sort by default order, symbol, price, top gainers or top losers. Price-based
+  sorts reorder at most once per second.
+- The tune icon switches the feed between normal and stress mode.
+
+Each row watches only its own symbol, so a tick rebuilds only that row.
