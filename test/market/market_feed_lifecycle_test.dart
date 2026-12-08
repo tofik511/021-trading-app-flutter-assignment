@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_app_021/app.dart';
+import 'package:trading_app_021/providers/market_providers.dart';
+
+void main() {
+  testWidgets('one feed starts with the app, survives tabs and is disposed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: TradingApp()));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TradingApp)),
+    );
+    final service = container.read(marketDataServiceProvider);
+    expect(service.isRunning, isTrue);
+
+    var ticks = 0;
+    service.ticks.listen((_) => ticks++);
+
+    for (final tab in ['Watchlist', 'Orders', 'Holdings', 'Market']) {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await tester.pumpAndSettle();
+      expect(container.read(marketDataServiceProvider), same(service));
+      expect(service.isRunning, isTrue);
+    }
+
+    ticks = 0;
+    await tester.pump(const Duration(seconds: 1));
+    expect(ticks, 10);
+
+    await tester.pumpWidget(const SizedBox());
+    expect(service.isDisposed, isTrue);
+  });
+}
