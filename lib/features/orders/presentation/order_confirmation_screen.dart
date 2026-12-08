@@ -112,10 +112,14 @@ class _Receipt extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          // Holdings is not offered here until that screen is built.
           FilledButton(
             onPressed: () => context.go(AppRoutes.orders),
             child: const Text('View Orders'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton(
+            onPressed: () => context.go(AppRoutes.holdings),
+            child: const Text('View Holdings'),
           ),
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton(

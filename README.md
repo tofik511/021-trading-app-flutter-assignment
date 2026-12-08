@@ -3,7 +3,7 @@
 A stock trading simulation built with Flutter, Riverpod, go_router and
 SharedPreferences. No backend or API keys are needed.
 
-**Status:** Phase 5 of 7 (orders). The holdings screen is not built yet.
+**Status:** Phase 6 of 7 (holdings).
 
 ## Run
 
@@ -80,3 +80,18 @@ Wallet, holdings and order history are one JSON document
 confirmation only after the save succeeds. A failed save is reported, the
 previous document is written back where possible, and nothing changes. Prices
 are never saved, apart from each order's fixed execution price.
+
+## Holdings
+
+- Each holding shows quantity, average price, LTP, market value and unrealized
+  P&L. Tap it, or use Buy more / Sell, to open the same ticket used elsewhere.
+- Market value is quantity × LTP. P&L is market value minus the exact total
+  cost, which can differ from quantity × rounded average by a few paise.
+- Percentages are held as whole basis points, rounded with halves away from
+  zero. The portfolio percentage comes from the totals.
+- Sort by highest P&L (default), lowest P&L, symbol, or market value either way.
+  P&L sorting uses the rupee amount, with symbol as the tie-breaker. Live sorts
+  reorder at most once per second. The choice lasts until the app is closed.
+- Each row watches only its own price. The totals and the order have their own
+  providers, so the screen itself does not rebuild on ticks.
+- Live prices are never saved.

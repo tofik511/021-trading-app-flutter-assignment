@@ -5,6 +5,7 @@ import '../core/constants/stock_master.dart';
 import '../core/utils/money.dart';
 import '../data/repositories/trading_account_repository.dart';
 import '../data/services/order_executor.dart';
+import '../models/holding/holding.dart';
 import '../models/order/trade_order.dart';
 import '../models/wallet/trading_account.dart';
 import 'market_providers.dart';
@@ -41,6 +42,18 @@ final investedAmountProvider = Provider<Money>(
 /// Newest first.
 final orderHistoryProvider = Provider<List<TradeOrder>>(
   (ref) => ref.watch(tradingAccountProvider.select((s) => s.account.orders)),
+);
+
+/// Everything currently owned, keyed by symbol. Changes only after a trade.
+final holdingsProvider = Provider<Map<String, Holding>>(
+  (ref) => ref.watch(tradingAccountProvider.select((s) => s.account.holdings)),
+);
+
+/// The holding of one symbol, or null if none is held.
+final holdingProvider = Provider.autoDispose.family<Holding?, String>(
+  (ref, symbol) => ref.watch(
+    tradingAccountProvider.select((s) => s.account.holdings[symbol]),
+  ),
 );
 
 /// Shares held of one symbol.
