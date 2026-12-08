@@ -30,7 +30,7 @@ void main() {
     expect(() => service.latest('UNKNOWN'), throwsArgumentError);
   });
 
-  testWidgets('normal mode ticks each stock once per second, continuously', (
+  testWidgets('normal mode ticks each stock once every two seconds, continuously', (
     tester,
   ) async {
     final service = MockMarketDataService();
@@ -38,11 +38,11 @@ void main() {
     service.ticks.listen(ticks.add);
     service.start();
 
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     expect(ticks, hasLength(10));
     expect(countBySymbol(ticks).values, everyElement(1));
 
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 8));
     expect(ticks, hasLength(50));
     expect(countBySymbol(ticks).values, everyElement(5));
     for (final tick in ticks) {
@@ -80,7 +80,7 @@ void main() {
       ..start()
       ..start();
 
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     expect(ticks, hasLength(10));
 
     service.dispose();
@@ -93,7 +93,7 @@ void main() {
     final ticks = <StockPrice>[];
     service.ticks.listen(ticks.add);
     service.start();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     final before = service.latest('TCS');
 
     service.setMode(MarketFeedMode.stress);
@@ -114,7 +114,7 @@ void main() {
     service.ticks.listen(second.add);
     service.start();
 
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
 
     expect(first, hasLength(10));
     for (var i = 0; i < first.length; i++) {
@@ -132,7 +132,7 @@ void main() {
     service.start();
 
     service.dispose();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
 
     expect(done, isTrue);
     expect(service.isRunning, isFalse);

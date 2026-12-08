@@ -38,7 +38,7 @@ void main() {
     }
 
     ticks = 0;
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     expect(ticks, 10);
 
     await tester.pumpWidget(const SizedBox());

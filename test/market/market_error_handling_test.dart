@@ -22,14 +22,14 @@ void main() {
     final initial = service.latest('RELIANCE');
     service.start();
 
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     expect(errors, hasLength(10));
     expect(ticks, isEmpty);
     expect(service.isRunning, isTrue);
     expect(container.read(stockPriceProvider('RELIANCE')), same(initial));
 
     simulator.shouldFail = false;
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     expect(errors, hasLength(10));
     expect(ticks, hasLength(10));
     expect(

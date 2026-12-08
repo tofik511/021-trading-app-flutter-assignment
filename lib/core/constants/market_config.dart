@@ -1,7 +1,8 @@
 /// How often the mock feed ticks each stock.
 enum MarketFeedMode {
-  /// About one tick per second per stock (10 per second overall).
-  normal(Duration(seconds: 1)),
+  /// One tick every two seconds per stock (5 per second overall), slow enough
+  /// to read.
+  normal(Duration(seconds: 2)),
 
   /// 6.25 ticks per second per stock (62.5 overall), leaving headroom above
   /// the required 5 and 50.

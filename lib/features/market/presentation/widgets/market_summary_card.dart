@@ -8,7 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../providers/market_providers.dart';
 import '../../providers/market_overview_providers.dart';
 
-/// Short text for the feed settings, e.g. `Normal feed · 10 ticks/s`.
+/// Short text for the feed settings, e.g. `Normal feed · 5 ticks/s`.
 String describeFeed(MarketFeedMode mode) {
   final rate = mode.ticksPerSecond(StockMaster.all.length);
   final text = rate == rate.roundToDouble()

@@ -126,7 +126,7 @@ void main() {
     final market = ControlledMarket();
     addTearDown(market.service.dispose);
     await tester.pumpWidget(marketApp(market.service));
-    expect(find.text('Normal feed · 10 ticks/s'), findsOneWidget);
+    expect(find.text('Normal feed · 5 ticks/s'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Feed settings'));
     await tester.pumpAndSettle();

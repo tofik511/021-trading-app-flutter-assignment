@@ -117,7 +117,7 @@ stocks in turn; each stock has its own Riverpod provider,
 
 | Mode | Per stock | Overall |
 |---|---|---|
-| normal (default) | 1 tick/s | 10 ticks/s |
+| normal (default) | 1 tick every 2 s | 5 ticks/s |
 | stress | 6.25 ticks/s | 62.5 ticks/s |
 
     flutter run --dart-define=MARKET_LOG=true
