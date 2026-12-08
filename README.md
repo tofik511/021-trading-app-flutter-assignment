@@ -51,7 +51,15 @@ Each row watches only its own symbol, so a tick rebuilds only that row.
 
 ## Screenshots
 
-None added yet.
+Taken from the app on Android.
+
+| Market | Watchlist | Manage watchlist |
+|---|---|---|
+| <img src="docs/screenshots/market.png" alt="Market screen" width="240"> | <img src="docs/screenshots/watchlist.png" alt="Watchlist screen" width="240"> | <img src="docs/screenshots/watchlist-manage.png" alt="Manage watchlist screen" width="240"> |
+
+| Orders and wallet | Holdings |
+|---|---|
+| <img src="docs/screenshots/orders.png" alt="Orders and wallet screen" width="240"> | <img src="docs/screenshots/holdings.png" alt="Holdings screen" width="240"> |
 
 ## Tech stack
 
@@ -85,6 +93,8 @@ None added yet.
 
 Requires the Flutter SDK (developed with 3.47.1).
 
+    git clone https://github.com/tofik511/021-Trading-App-Flutter-Assignment.git
+    cd 021-Trading-App-Flutter-Assignment
     flutter pub get
     flutter run
 
@@ -93,6 +103,8 @@ Requires the Flutter SDK (developed with 3.47.1).
     flutter analyze
     flutter test
     flutter build apk --release
+
+The release APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 
 `bash tool/verify.sh` runs all of these (and the iOS build on macOS) and saves
 the output to `verify.log`.
