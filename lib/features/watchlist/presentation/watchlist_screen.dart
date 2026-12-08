@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/routing/push_once.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../models/watchlist/watchlist.dart';
 import '../providers/watchlist_controller.dart';
@@ -200,7 +200,8 @@ class _AddStocksButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton.tonalIcon(
-      onPressed: () => context.push(AppRoutes.stockPickerFor(watchlistId)),
+      onPressed: () =>
+          pushOnce(context, AppRoutes.stockPickerFor(watchlistId)),
       icon: const Icon(Icons.add),
       label: const Text('Add stocks'),
     );

@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
-# Runs the checks for the current phase and saves the output to verify.log.
+# Runs the submission checks and saves the output to verify.log.
 cd "$(dirname "$0")/.." || exit 1
 FLUTTER="${FLUTTER:-flutter}"
+
+step() {
+  echo "=== flutter $* ==="
+  "$FLUTTER" "$@"
+  echo "=== exit code $? : flutter $* ==="
+}
+
 {
-  "$FLUTTER" --version
-  if "$FLUTTER" pub get; then
-    "$FLUTTER" analyze
-    echo "analyze exit code: $?"
-    "$FLUTTER" test
-    echo "test exit code: $?"
+  step --version
+  step clean
+  step pub get
+  step analyze
+  step test
+  step build apk --release
+  if [ "$(uname)" = "Darwin" ]; then
+    step build ios --release --no-codesign
   else
-    echo "pub get failed"
+    echo "iOS build skipped: it needs macOS."
   fi
 } 2>&1 | tee verify.log

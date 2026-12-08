@@ -1,19 +1,101 @@
 # 021 Trading App Flutter Assignment
 
-A stock trading simulation built with Flutter, Riverpod, go_router and
-SharedPreferences. No backend or API keys are needed.
+A stock trading simulation built with Flutter: ten stocks with a live mock price
+feed, watchlists, simulated market orders and a holdings portfolio. It runs
+entirely on the device. There is no backend, real market data or API key.
 
-**Status:** Phase 6 of 7 (holdings).
+## Features
 
-## Run
+### Market screen
+
+- All ten stocks with LTP, change, change %, a direction arrow and a short
+  green or red flash.
+- Sort by default order, symbol, price, top gainers or top losers. Price-based
+  sorts reorder at most once per second.
+- The tune icon switches the feed between normal and stress mode.
+
+Each row watches only its own symbol, so a tick rebuilds only that row.
+
+### Watchlists
+
+- Create, rename, delete and switch between watchlists. Names are unique
+  (ignoring case) and up to 30 characters.
+- Add or remove stocks with a searchable picker, and drag the handle to reorder.
+- Saved to SharedPreferences as one versioned JSON document holding ids, names,
+  symbol order and the selected list. Prices are never saved.
+- Unreadable saved data is reported and backed up before being replaced.
+
+### Orders and wallet
+
+- Tap a stock in Market or Watchlist to open a Buy/Sell ticket. Simulated market
+  orders only; no fees or taxes.
+- New accounts start with ₹1,00,000 (`WalletConfig.startingBalance`).
+- The estimate follows the live price. Execution reads the price again from
+  `MockMarketDataService` at the moment of submission.
+- Up to 10,00,000 shares per order.
+
+### Holdings
+
+- Each holding shows quantity, average price, LTP, market value and unrealized
+  P&L. Tap it, or use Buy more / Sell, to open the same ticket used elsewhere.
+- Market value is quantity × LTP. P&L is market value minus the exact total
+  cost, which can differ from quantity × rounded average by a few paise.
+- Percentages are held as whole basis points, rounded with halves away from
+  zero. The portfolio percentage comes from the totals.
+- Sort by highest P&L (default), lowest P&L, symbol, or market value either way.
+  P&L sorting uses the rupee amount, with symbol as the tie-breaker. Live sorts
+  reorder at most once per second. The choice lasts until the app is closed.
+- Each row watches only its own price. The totals and the order have their own
+  providers, so the screen itself does not rebuild on ticks.
+- Live prices are never saved.
+
+## Screenshots
+
+None added yet.
+
+## Tech stack
+
+- Flutter 3.47 / Dart 3.13
+- `flutter_riverpod` for state, `go_router` for navigation
+- `shared_preferences` for local storage
+
+## Architecture
+
+- `MockMarketDataService` owns the only price timer. `MarketRepository` exposes
+  it read-only, and `stockPriceProvider(symbol)` gives each widget one stock.
+- `executeOrder` is a pure function holding every trading rule.
+  `TradingAccountController` calls it, saves, then publishes the new state.
+- Repositories read and write through the small `KeyValueStore` interface, so
+  tests use an in-memory store.
+- Widgets display state and call controllers.
+- The feed stops while the app is hidden and carries on when it returns.
+
+## Folder structure
+
+    lib/
+      core/        constants, theme, routing, money and formatting, shared widgets
+      data/        storage, repositories, market feed, order execution
+      models/      stock, price, watchlist, order, holding, account
+      providers/   app-wide providers (market, storage, trading account)
+      features/    market, watchlist, orders, holdings, wallet
+    test/          unit and widget tests
+    tool/          verify.sh
+
+## Setup and run
+
+Requires the Flutter SDK (developed with 3.47.1).
 
     flutter pub get
     flutter run
 
-## Check
+## Test and build
 
     flutter analyze
     flutter test
+    flutter build apk --release
+
+`bash tool/verify.sh` runs all of these (and the iOS build on macOS) and saves
+the output to `verify.log`.
 
 ## Mock market data
 
@@ -37,35 +119,7 @@ stocks in turn; each stock has its own Riverpod provider,
   unchanged) is against the previous tick.
 - All prices are integer paise.
 
-## Market screen
-
-- All ten stocks with LTP, change, change %, a direction arrow and a short
-  green or red flash.
-- Sort by default order, symbol, price, top gainers or top losers. Price-based
-  sorts reorder at most once per second.
-- The tune icon switches the feed between normal and stress mode.
-
-Each row watches only its own symbol, so a tick rebuilds only that row.
-
-## Watchlists
-
-- Create, rename, delete and switch between watchlists. Names are unique
-  (ignoring case) and up to 30 characters.
-- Add or remove stocks with a searchable picker, and drag the handle to reorder.
-- Saved to SharedPreferences as one versioned JSON document holding ids, names,
-  symbol order and the selected list. Prices are never saved.
-- Unreadable saved data is reported and backed up before being replaced.
-
-## Orders and wallet
-
-- Tap a stock in Market or Watchlist to open a Buy/Sell ticket. Simulated market
-  orders only; no fees or taxes.
-- New accounts start with ₹1,00,000 (`WalletConfig.startingBalance`).
-- The estimate follows the live price. Execution reads the price again from
-  `MockMarketDataService` at the moment of submission.
-- Up to 10,00,000 shares per order.
-
-### Money and rounding
+## Financial precision
 
 All money is integer paise. A holding stores its exact total cost, and the
 average price is derived from it, rounded to the nearest paisa (halves away from
@@ -73,7 +127,9 @@ zero). A partial sell never changes the average price: the remaining cost is the
 remaining share of the total, rounded to a value that keeps the same average.
 Whatever is not kept is the cost removed, so nothing is lost or created.
 
-### Consistency
+## Persistence
+
+Watchlists are one versioned JSON document (`watchlists.v1`), as described above.
 
 Wallet, holdings and order history are one JSON document
 (`trading_account.v1`) saved in one write. The app shows the new state and the
@@ -81,17 +137,19 @@ confirmation only after the save succeeds. A failed save is reported, the
 previous document is written back where possible, and nothing changes. Prices
 are never saved, apart from each order's fixed execution price.
 
-## Holdings
+Unreadable data is reported and backed up before it is replaced. The feed mode
+and sort choices are not saved. Prices restart from their initial values on each
+launch.
 
-- Each holding shows quantity, average price, LTP, market value and unrealized
-  P&L. Tap it, or use Buy more / Sell, to open the same ticket used elsewhere.
-- Market value is quantity × LTP. P&L is market value minus the exact total
-  cost, which can differ from quantity × rounded average by a few paise.
-- Percentages are held as whole basis points, rounded with halves away from
-  zero. The portfolio percentage comes from the totals.
-- Sort by highest P&L (default), lowest P&L, symbol, or market value either way.
-  P&L sorting uses the rupee amount, with symbol as the tie-breaker. Live sorts
-  reorder at most once per second. The choice lasts until the app is closed.
-- Each row watches only its own price. The totals and the order have their own
-  providers, so the screen itself does not rebuild on ticks.
-- Live prices are never saved.
+## Known limitations
+
+- Prices are simulated and illustrative.
+- Market orders only: no limit orders, fees, taxes or realized P&L report.
+- The wallet cannot be topped up or reset from the app.
+- The wallet summary is on the Orders tab; there is no separate wallet screen.
+- Landscape phones with the keyboard open have limited room and are not fully
+  covered by tests.
+- The Android release build is signed with debug keys and uses the
+  `com.example.trading_app_021` application id, so it is not ready for an app
+  store.
+- Frame rate has not been measured on a device.

@@ -21,6 +21,9 @@ class StockPickerScreen extends ConsumerStatefulWidget {
 }
 
 class _StockPickerScreenState extends ConsumerState<StockPickerScreen> {
+  static const double _maxContentWidth = 720;
+  static const double _minHeightToLift = 360;
+
   final TextEditingController _search = TextEditingController();
   late final Set<String> _original;
   late final Set<String> _selected;
@@ -98,74 +101,98 @@ class _StockPickerScreenState extends ConsumerState<StockPickerScreen> {
     }
 
     final matches = _matches;
+    // Keeps Save above the keyboard, unless the screen is too short for both.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final visibleHeight = MediaQuery.sizeOf(context).height - keyboard;
+    final lift = visibleHeight >= _minHeightToLift ? keyboard : 0.0;
+
     return Scaffold(
       appBar: AppBar(title: Text('Add to $name')),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: TextField(
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Search symbol or company',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.close),
-                          onPressed: _clearSearch,
-                        ),
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: (value) => setState(() => _query = value),
-              ),
-            ),
-            if (_original.length == StockMaster.all.length)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Text(
-                  'All stocks are already in this watchlist. Untick any you '
-                  'want to remove.',
-                ),
-              ),
-            Expanded(
-              child: matches.isEmpty
-                  ? EmptyState(
-                      icon: Icons.search_off,
-                      title: 'No matching stocks',
-                      message: 'Try a different symbol or company name.',
-                      action: TextButton(
-                        onPressed: _clearSearch,
-                        child: const Text('Show all stocks'),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: matches.length,
-                      itemBuilder: (context, index) {
-                        final stock = matches[index];
-                        return StockPickerTile(
-                          key: ValueKey<String>('pick-${stock.symbol}'),
-                          stock: stock,
-                          selected: _selected.contains(stock.symbol),
-                          alreadyAdded: _original.contains(stock.symbol),
-                          onChanged: (value) => _toggle(stock.symbol, value),
-                        );
-                      },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: TextField(
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Search symbol or company',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close),
+                              onPressed: _clearSearch,
+                            ),
+                      border: const OutlineInputBorder(),
                     ),
+                    onChanged: (value) => setState(() => _query = value),
+                  ),
+                ),
+                if (_original.length == StockMaster.all.length)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Text(
+                      'All stocks are already in this watchlist. Untick any you '
+                      'want to remove.',
+                    ),
+                  ),
+                Expanded(
+                  child: matches.isEmpty
+                      ? EmptyState(
+                          icon: Icons.search_off,
+                          title: 'No matching stocks',
+                          message: 'Try a different symbol or company name.',
+                          action: TextButton(
+                            onPressed: _clearSearch,
+                            child: const Text('Show all stocks'),
+                          ),
+                        )
+                      : ListView.builder(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          itemCount: matches.length,
+                          itemBuilder: (context, index) {
+                            final stock = matches[index];
+                            return StockPickerTile(
+                              key: ValueKey<String>('pick-${stock.symbol}'),
+                              stock: stock,
+                              selected: _selected.contains(stock.symbol),
+                              alreadyAdded: _original.contains(stock.symbol),
+                              onChanged: (value) => _toggle(stock.symbol, value),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: FilledButton(
-            key: const Key('picker-save'),
-            onPressed: _hasChanges ? _save : null,
-            child: Text('Save (${_selected.length} selected)'),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(bottom: lift),
+        child: SafeArea(
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const Key('picker-save'),
+                    onPressed: _hasChanges ? _save : null,
+                    child: Text('Save (${_selected.length} selected)'),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

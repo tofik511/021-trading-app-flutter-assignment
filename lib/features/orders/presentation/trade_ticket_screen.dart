@@ -110,6 +110,7 @@ class _TradeTicketScreenState extends ConsumerState<TradeTicketScreen> {
     final notice = ref.watch(tradingAccountProvider.select((s) => s.notice));
 
     return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

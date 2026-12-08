@@ -85,7 +85,9 @@ class _LivePrice extends ConsumerWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             formatInr(price.currentPrice),
-            style: textTheme.bodyMedium,
+            style: textTheme.bodyMedium?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
         FittedBox(
