@@ -2,7 +2,11 @@
 
 A stock trading simulation built with Flutter: ten stocks with a live mock price
 feed, watchlists, simulated market orders and a holdings portfolio. It runs
-entirely on the device. There is no backend, real market data or API key.
+entirely on the device. There is no backend, live exchange integration, real
+market data or API key: **prices come from a built-in mock market data feed**.
+
+More detail: [docs/FEATURES.md](docs/FEATURES.md) and
+[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
 ## Features
 
@@ -87,6 +91,9 @@ Taken from the app on Android.
       providers/   app-wide providers (market, storage, trading account)
       features/    market, watchlist, orders, holdings, wallet
     test/          unit and widget tests
+    docs/          FEATURES.md, DEMO_GUIDE.md, screenshots/
+    release/       release APK for submission
+    android/ ios/  platform projects (icons and splash screen included)
     tool/          verify.sh
 
 ## Setup and run
@@ -105,6 +112,10 @@ Requires the Flutter SDK (developed with 3.47.1).
     flutter build apk --release
 
 The release APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+The submission copy lives in `release/021-trading-app-flutter-assignment.apk`.
+
+iOS: `flutter build ios --release --no-codesign` needs macOS and Xcode. An iOS
+release build has not been verified for this submission.
 
 `bash tool/verify.sh` runs all of these (and the iOS build on macOS) and saves
 the output to `verify.log`.
@@ -153,6 +164,12 @@ Unreadable data is reported and backed up before it is replaced. The feed mode
 and sort choices are not saved. Prices restart from their initial values on each
 launch.
 
+## Branding
+
+Dark fintech launcher icon (candlesticks with a trend line) and a dark splash
+screen, configured directly in the Android resources and iOS asset catalog (no
+extra packages).
+
 ## Known limitations
 
 - Prices are simulated and illustrative.
@@ -165,3 +182,4 @@ launch.
   `com.example.trading_app_021` application id, so it is not ready for an app
   store.
 - Frame rate has not been measured on a device.
+- iOS has not been built or run for this submission.
